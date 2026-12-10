@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía Programa Aseo</title>
+<meta name="claude:search" content="Guía paso a paso, con voz, de la aplicación Programa Aseo para supervisores y jefatura. Muestra cada pantalla de la app con la zona que hay que tocar marcada, lee cada paso en voz alta con la voz del teléfono y avanza sola. Es un tutorial o manual de uso interactivo.">
+<style>
+/* VOICE: calma, clara, para usar en terreno con una mano
+   IDEA: el propio teléfono con la app, y un dedo que señala dónde tocar
+   PICTURE: la pantalla real de la app dentro de un marco de teléfono, con la zona a tocar latiendo
+   COLOUR and TYPE: azul marino de la app #14284a, naranjo #e3a75a de acento; Atkinson Hyperlegible, grande
+   LAYOUT: pestañas arriba, teléfono al centro, texto grande y botones grandes abajo */
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0d1626);--card:light-dark(#fff,#16233a);--ink:light-dark(#14284a,#e8eef7);--mut:light-dark(#4b5a70,#a9b6c9);--navy:#14284a;--acc:#e3a75a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:14px max(4vw,14px) 0}
+h1{font-size:22px;margin:0 0 10px;line-height:1.2}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;border:0;border-radius:12px 12px 0 0;padding:12px 8px;font:inherit;font-weight:700;background:rgba(255,255,255,.14);color:#fff;min-height:48px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:16px max(4vw,12px) 28px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+.phone{position:relative;margin:0 auto;width:min(100%,360px,calc(52svh*390/844));aspect-ratio:390/844;border-radius:34px;border:10px solid #0b1424;background:#000;box-shadow:0 18px 40px rgba(10,20,40,.28);overflow:hidden}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.hl{position:absolute;border:4px solid var(--acc);border-radius:12px;box-shadow:0 0 0 9999px rgba(8,16,32,.38);animation:pulse 1.4s ease-in-out infinite;pointer-events:none}
+.hl+.hl{box-shadow:none}
+.hl::after{content:"👆";position:absolute;right:-6px;bottom:-30px;font-size:30px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+@keyframes pulse{50%{border-color:#fff;transform:scale(1.03)}}
+@media(max-width:600px){main{padding-top:10px;gap:10px}.panel{padding:14px}.txt{font-size:18px;margin-bottom:12px}.ctl{grid-template-columns:1fr 1.3fr 1.25fr}.ctl button{font-size:15px;min-height:54px;padding:0 4px}.ctl .play{font-size:17px}h2{margin:2px 0 6px}}
+body.cine header,body.cine .cineb,body.cine .ctl,body.cine .opt,body.cine .dots,body.cine .note,body.cine .bar{display:none}
+body.cine main{max-width:none;min-height:100svh;align-content:center}
+body.cine .txt{font-size:clamp(19px,2.6vw,28px)}body.cine h2{font-size:clamp(26px,4vw,44px)}
+body.cine .phone{width:min(100%,430px,calc(78svh*390/844))}
+@media(max-width:600px){body.cine .phone{width:min(100%,calc(56svh*390/844))}}
+#salirCine{display:none;position:fixed;top:8px;right:8px;z-index:9;border:0;border-radius:50%;width:40px;height:40px;background:rgba(20,40,74,.55);color:#fff;font-size:18px;cursor:pointer}
+body.cine #salirCine{display:block}
+.cineb{width:100%;margin-top:12px;min-height:52px;border-radius:14px;border:2px dashed var(--acc);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.hl{animation:none}.phone img{transition:none}}
+.panel{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 18px rgba(10,20,40,.08)}
+.step{font-weight:700;color:var(--mut);font-size:15px}
+h2{font-size:clamp(24px,5vw,32px);line-height:1.1;margin:4px 0 10px;text-wrap:balance}
+.txt{font-size:19px;line-height:1.55;margin:0 0 16px}
+.bar{height:8px;border-radius:8px;background:light-dark(#dde4ee,#26354f);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.ctl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}
+.ctl button,.opt button{font:inherit;font-weight:700;border-radius:14px;min-height:56px;border:2px solid light-dark(#cfd8e4,#33445f);background:var(--card);color:var(--ink);cursor:pointer;font-size:17px}
+.ctl .play{background:var(--navy);border-color:var(--navy);color:#fff;font-size:19px}
+:root[data-theme=dark] .ctl .play{background:var(--acc);border-color:var(--acc);color:#14284a}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4}
+.opt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.opt button{min-height:46px;padding:0 14px;font-size:15px}
+.opt label{display:flex;gap:6px;align-items:center;font-size:15px;color:var(--mut)}
+.opt select{font:inherit;font-size:15px;min-height:44px;border-radius:10px;padding:0 8px}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dots button{width:34px;height:34px;border-radius:50%;border:2px solid light-dark(#cfd8e4,#33445f);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dots button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#14284a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guía de la app Programa Aseo · CCA02</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-sup" aria-selected="true">👷 Supervisores</button>
+    <button role="tab" id="t-jef" aria-selected="false">📊 Jefatura</button>
+  </div>
+</header>
+<main>
+  <div class="phone" id="ph"><img id="im" alt=""></div>
+  <section class="panel" aria-live="polite">
+    <div class="step" id="sn">Paso 1</div>
+    <h2 id="tt">Cargando…</h2>
+    <p class="txt" id="tx"></p>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="ctl">
+      <button id="prev" aria-label="Paso anterior">◀ Atrás</button>
+      <button id="play" class="play">▶ Escuchar</button>
+      <button id="next" aria-label="Paso siguiente">Siguiente ▶</button>
+    </div>
+    <div class="opt">
+      <button id="rep">🔁 Repetir paso</button>
+      <label><input type="checkbox" id="auto" checked style="width:22px;height:22px"> Avanzar solo</label>
+      <label>Voz <select id="voz" style="max-width:220px"><option>Voz del teléfono</option></select></label>
+      <label>Velocidad <select id="vel"><option value="0.75">Lenta</option><option value="0.9" selected>Normal</option><option value="1.05">Rápida</option></select></label>
+    </div>
+    <div class="dots" id="dots"></div>
+    <button class="cineb" id="cine">🎬 Modo video: reproducir todo en pantalla completa (para grabar)</button>
+    <p class="note" id="vz">Toca <b>▶ Escuchar</b> y el teléfono lee cada paso en voz alta. Si no se escucha, sube el volumen o lee el texto. Si la voz suena robótica, prueba otra en <b>Voz</b>: las que dicen Google, Natural u Online suenan mejor.</p>
+    <p class="note">Las pantallas usan datos de ejemplo.</p>
+  </section>
+</main>
+<button id="salirCine" aria-label="Salir del modo video">✕</button>
+<script>
+{
+const $=id=>document.getElementById(id);
+let D=null,mode='sup',i=0,playing=false,voz=null;
+const synth=window.speechSynthesis;
+function score(x){const n=x.name.toLowerCase(),l=x.lang.replace('_','-');let s=0;
+  if(/natural|neural|online|enhanced|premium|siri|wavenet/.test(n))s+=60;if(/google/.test(n))s+=45;
+  if(/paulina|m[oó]nica|catalina|lorenzo|dalia|jorge|elena|helena/.test(n))s+=10;if(/compact|espeak|eloquence/.test(n))s-=60;
+  const pref=['es-CL','es-419','es-US','es-MX','es-AR','es-CO','es-ES'];const i=pref.indexOf(l);s+=i<0?0:(14-2*i);return s;}
+let VOCES=[];
+function pickVoice(){if(!synth)return;VOCES=synth.getVoices().filter(x=>/^es/i.test(x.lang)).sort((a,b)=>score(b)-score(a));
+  let saved=null;try{saved=localStorage.getItem('guia_voz');}catch(e){}
+  voz=VOCES.find(v=>v.name===saved)||VOCES[0]||null;
+  const sel=$('voz');if(!sel)return;sel.innerHTML=VOCES.map((v,k)=>`<option value="${k}">${v.name.replace(/[<>&]/g,'')} (${v.lang})</option>`).join('')||'<option>Voz del teléfono</option>';
+  if(voz)sel.value=String(VOCES.indexOf(voz));}
+function L(){return D[mode];}
+function show(){const s=L()[i];$('im').src=s.img;$('im').alt='Pantalla: '+s.t;
+  $('ph').querySelectorAll('.hl').forEach(e=>e.remove());
+  s.b.forEach(b=>{const d=document.createElement('div');d.className='hl';d.style.cssText=`left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;$('ph').append(d);});
+  $('sn').textContent='Paso '+(i+1)+' de '+L().length;$('tt').textContent=s.t;$('tx').textContent=s.txt;
+  $('pb').style.width=((i+1)/L().length*100)+'%';$('prev').disabled=i===0;$('next').textContent=i===L().length-1?'Fin ✓':'Siguiente ▶';
+  $('dots').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  try{location.hash=mode==='sup'?'supervisores':'jefatura';}catch(e){}}
+function speak(){if(!synth){if(playing)setTimeout(()=>adv(),9000);return;}
+  synth.cancel();const s=L()[i];const u=new SpeechSynthesisUtterance(s.t+'. '+s.say);u.lang=voz?voz.lang:'es-CL';if(voz)u.voice=voz;u.rate=+$('vel').value;
+  u.onend=()=>{if(playing&&$('auto').checked)setTimeout(adv,900);else if(playing)stop();};synth.speak(u);}
+function adv(){if(!playing)return;if(i<L().length-1){i++;show();speak();}else stop();}
+function stop(){if(playing&&i===L().length-1&&document.body.classList.contains('cine'))setTimeout(salirCine,2500);playing=false;if(synth)synth.cancel();$('play').textContent='▶ Escuchar';}
+$('play').onclick=()=>{if(playing){stop();return;}playing=true;$('play').textContent='⏸ Pausa';speak();};
+$('rep').onclick=()=>{playing=true;$('play').textContent='⏸ Pausa';speak();};
+$('next').onclick=()=>{if(i<L().length-1){i++;show();if(playing)speak();}else stop();};
+$('prev').onclick=()=>{if(i>0){i--;show();if(playing)speak();}};
+$('voz').onchange=()=>{voz=VOCES[+$('voz').value]||voz;try{localStorage.setItem('guia_voz',voz.name);}catch(e){}if(playing)speak();else{playing=true;$('play').textContent='⏸ Pausa';speak();}};
+function salirCine(){document.body.classList.remove('cine');try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}}
+$('cine').onclick=async()=>{try{await document.documentElement.requestFullscreen();}catch(e){}document.body.classList.add('cine');$('auto').checked=true;stop();i=0;show();window.scrollTo(0,0);
+  setTimeout(()=>{playing=true;$('play').textContent='⏸ Pausa';speak();},1500);};
+$('salirCine').onclick=()=>{stop();salirCine();};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();});
+function setMode(m){stop();mode=m;i=0;$('t-sup').setAttribute('aria-selected',m==='sup');$('t-jef').setAttribute('aria-selected',m==='jef');
+  $('dots').innerHTML=L().map((s,k)=>`<button aria-label="Paso ${k+1}">${k+1}</button>`).join('');
+  $('dots').querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{i=k;show();if(playing)speak();});show();}
+$('t-sup').onclick=()=>setMode('sup');$('t-jef').onclick=()=>setMode('jef');
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;d.sup.concat(d.jef).forEach(s=>{const im=new Image();im.src=s.img;});setMode(location.hash==='#jefatura'?'jef':'sup');})
+ .catch(()=>{$('tt').textContent='No se pudo cargar la guía. Recarga la página.';});
+window.addEventListener('hashchange',()=>{const m=location.hash==='#jefatura'?'jef':'sup';if(m!==mode&&D)setMode(m);});
+}
+</script>
+</body>
+</html>
